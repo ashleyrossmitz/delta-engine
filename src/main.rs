@@ -1,3 +1,5 @@
+mod engine;
+
 fn main() {
-    println!("Game Engine");
+    engine::window::register_window_class();
 }

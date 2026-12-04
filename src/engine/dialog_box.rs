@@ -11,7 +11,7 @@ unsafe extern "system" {
 
 // ----- основной цикл -----
 
-fn main() {
+pub fn creat_dialog_box() {
     let text: String = String::from("This is my game engine!");
     let caption: String = String::from("Game Engine");
 
