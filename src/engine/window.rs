@@ -1,3 +1,6 @@
+#![allow(non_snake_case, non_camel_case_types)]
+#![allow(clippy::upper_case_acronyms)]
+
 const WM_CLOSE: u32 = 0x0010; // Просьба закрыть окно
 const WM_DESTROY: u32 = 0x0002; // Окно уже уничтожается
 const WS_OVERLAPPEDWINDOW: u32 = 0x00CF0000; // Готовая комбинация стандартных стилей окна
