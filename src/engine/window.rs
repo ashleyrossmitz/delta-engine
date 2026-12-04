@@ -1,9 +1,11 @@
 #![allow(non_snake_case, non_camel_case_types)]
 #![allow(clippy::upper_case_acronyms)]
 
-const WM_CLOSE: u32 = 0x0010; // Просьба закрыть окно
-const WM_DESTROY: u32 = 0x0002; // Окно уже уничтожается
-const WS_OVERLAPPEDWINDOW: u32 = 0x00CF0000; // Готовая комбинация стандартных стилей окна
+const WM_CLOSE: u32 = 0x10; // Просьба закрыть окно
+const WM_DESTROY: u32 = 0x2; // Окно уже уничтожается
+const WS_OVERLAPPEDWINDOW: u32 = 0xCF0000; // Готовая комбинация стандартных стилей окна
+const COLOR_WINDOW: usize = 0x5;
+const IDS_ARROW: usize = 0x7F00;
 
 type HBRUSH = *mut std::ffi::c_void;
 type HCURSOR = *mut std::ffi::c_void;
@@ -68,11 +70,13 @@ unsafe extern "system" {
     fn DispatchMessageW(lpMsg: *const MSG) -> LRESULT;
     fn TranslateMessage(lpMsg: *const MSG) -> i32;
     fn PostQuitMessage(nExitCode: i32);
+    fn LoadCursorW(hInstance: HINSTANCE, lpCursorName: *const u16) -> HCURSOR;
 }
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn GetModuleHandleW(lpModuleName: *const u16) -> HINSTANCE; // Получаем дескриптор текущей программы
+    fn GetLastError() -> u32;
 }
 
 // Объявление функции, которая будет обрабатывать сообщения Windows
@@ -82,7 +86,7 @@ unsafe extern "system" fn window_proc(
     wparam: usize,
     lparam: isize,
 ) -> LRESULT {
-    // Если произожло событие "нажатия на крестик", то пишет "Window is closing!"
+    // Если произошло событие "нажатия на крестик", то пишет "Window is closing!"
     if msg == WM_CLOSE {
         println!("Window is closing.");
     }
@@ -118,8 +122,8 @@ pub fn register_window_class() {
         cbWndExtra: 0,
         hInstance: h_instance,
         hIcon: std::ptr::null_mut(),
-        hCursor: std::ptr::null_mut(),
-        hbrBackground: std::ptr::null_mut(),
+        hCursor: unsafe { LoadCursorW(std::ptr::null_mut(), IDS_ARROW as *const u16) },
+        hbrBackground: (COLOR_WINDOW + 1) as HBRUSH,
         lpszMenuName: std::ptr::null(),
         lpszClassName: class_name.as_ptr(),
     };
@@ -127,7 +131,8 @@ pub fn register_window_class() {
     let atom = unsafe { RegisterClassW(&window_class) };
 
     if atom == 0 {
-        println!("Failed to register window class");
+        let err = unsafe { GetLastError() };
+        eprintln!("RegisterClassW failed, GetLastError = {}", err);
         return;
     }
 
