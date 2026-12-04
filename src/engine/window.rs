@@ -5,7 +5,7 @@ const WM_CLOSE: u32 = 0x10; // Просьба закрыть окно
 const WM_DESTROY: u32 = 0x2; // Окно уже уничтожается
 const WS_OVERLAPPEDWINDOW: u32 = 0xCF0000; // Готовая комбинация стандартных стилей окна
 const COLOR_WINDOW: usize = 0x5;
-const IDS_ARROW: usize = 0x7F00;
+const IDC_ARROW: usize = 0x7F00;
 
 type HBRUSH = *mut std::ffi::c_void;
 type HCURSOR = *mut std::ffi::c_void;
@@ -88,7 +88,7 @@ unsafe extern "system" fn window_proc(
 ) -> LRESULT {
     // Если произошло событие "нажатия на крестик", то пишет "Window is closing!"
     if msg == WM_CLOSE {
-        println!("Window is closing.");
+        eprintln!("Window is closing.");
     }
 
     if msg == WM_DESTROY {
@@ -122,7 +122,7 @@ pub fn register_window_class() {
         cbWndExtra: 0,
         hInstance: h_instance,
         hIcon: std::ptr::null_mut(),
-        hCursor: unsafe { LoadCursorW(std::ptr::null_mut(), IDS_ARROW as *const u16) },
+        hCursor: unsafe { LoadCursorW(std::ptr::null_mut(), IDC_ARROW as *const u16) },
         hbrBackground: (COLOR_WINDOW + 1) as HBRUSH,
         lpszMenuName: std::ptr::null(),
         lpszClassName: class_name.as_ptr(),
@@ -154,7 +154,7 @@ pub fn register_window_class() {
     };
 
     if hwnd.is_null() {
-        println!("Failed to create window");
+        eprintln!("Failed to create window");
         return;
     }
 
