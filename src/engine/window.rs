@@ -1,17 +1,24 @@
 #![allow(non_snake_case, non_camel_case_types)]
 #![allow(clippy::upper_case_acronyms)]
 
-const WM_CLOSE: u32 = 0x10; // Просьба закрыть окно
-const WM_DESTROY: u32 = 0x2; // Окно уже уничтожается
-const WS_OVERLAPPEDWINDOW: u32 = 0xCF0000; // Готовая комбинация стандартных стилей окна
+use std::ffi::c_void;
+use std::thread::sleep;
+use std::time::{Duration, Instant};
+
 const COLOR_WINDOW: usize = 0x5;
 const IDC_ARROW: usize = 0x7F00;
+const PM_REMOVE: u32 = 0x1;
+const SW_SHOW: i32 = 0x5;
+const WM_CLOSE: u32 = 0x10; // Просьба закрыть окно
+const WM_DESTROY: u32 = 0x2; // Окно уже уничтожается
+const WM_QUIT: u32 = 0x12;
+const WS_OVERLAPPEDWINDOW: u32 = 0xCF0000; // Готовая комбинация стандартных стилей окна
 
-type HBRUSH = *mut std::ffi::c_void;
-type HCURSOR = *mut std::ffi::c_void;
-type HICON = *mut std::ffi::c_void;
-type HINSTANCE = *mut std::ffi::c_void;
-type HWND = *mut std::ffi::c_void;
+type HBRUSH = *mut c_void;
+type HCURSOR = *mut c_void;
+type HICON = *mut c_void;
+type HINSTANCE = *mut c_void;
+type HWND = *mut c_void;
 type LRESULT = isize;
 
 #[repr(C)]
@@ -61,16 +68,23 @@ unsafe extern "system" {
         nWidth: i32,
         nHeight: i32,
         hWndParent: HWND,
-        hMenu: *mut std::ffi::c_void,
+        hMenu: *mut c_void,
         hInstance: HINSTANCE,
-        lpParam: *mut std::ffi::c_void,
+        lpParam: *mut c_void,
     ) -> HWND;
     fn ShowWindow(hwnd: HWND, nCmdShow: i32) -> i32;
-    fn GetMessageW(lpMsg: *mut MSG, hWnd: HWND, wMsgFilterMin: u32, wMsgFilterMax: u32) -> i32;
+    // fn GetMessageW(lpMsg: *mut MSG, hWnd: HWND, wMsgFilterMin: u32, wMsgFilterMax: u32) -> i32;
     fn DispatchMessageW(lpMsg: *const MSG) -> LRESULT;
     fn TranslateMessage(lpMsg: *const MSG) -> i32;
     fn PostQuitMessage(nExitCode: i32);
     fn LoadCursorW(hInstance: HINSTANCE, lpCursorName: *const u16) -> HCURSOR;
+    fn PeekMessageW(
+        lpMsg: *mut MSG,
+        hWnd: HWND,
+        wMsgFilterMin: u32,
+        wMsgFilterMax: u32,
+        wRemoveMsg: u32,
+    ) -> i32;
 }
 
 #[link(name = "kernel32")]
@@ -88,7 +102,7 @@ unsafe extern "system" fn window_proc(
 ) -> LRESULT {
     // Если произошло событие "нажатия на крестик", то пишет "Window is closing!"
     if msg == WM_CLOSE {
-        eprintln!("Window is closing.");
+        eprintln!("Window is closing...");
     }
 
     if msg == WM_DESTROY {
@@ -158,18 +172,51 @@ pub fn register_window_class() {
         return;
     }
 
-    const SW_SHOW: i32 = 5;
-
     unsafe {
         ShowWindow(hwnd, SW_SHOW);
     }
 
     let mut msg: MSG = unsafe { std::mem::zeroed() };
+    let mut previous_frame = Instant::now();
+    let target_frame_time = Duration::from_secs_f32(1.0 / 144.0);
 
-    while unsafe { GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) } > 0 {
-        unsafe {
-            TranslateMessage(&msg);
-            DispatchMessageW(&msg);
+    // --- Подсчет FPS ---
+    let mut frame_count: u32 = 0; // Сколько кадров с последнего вывода
+    let mut fps_timer = Instant::now();
+
+    loop {
+        // 1. Забарть и обрабоать сообщения Windows
+        while unsafe { PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_REMOVE) } != 0 {
+            if msg.message == WM_QUIT {
+                return;
+            }
+
+            unsafe {
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
         }
+
+        // 2. Логика кадра
+        let delta_seconds = previous_frame.elapsed().as_secs_f32();
+        // Обновление игры ...
+
+        // 3. Считывание кадра и вывод FPS
+        frame_count += 1;
+        let fps_elapsed = fps_timer.elapsed();
+
+        if fps_elapsed >= Duration::from_secs(1) {
+            let fps = frame_count as f32 / fps_elapsed.as_secs_f32();
+            println!("FPS: {:.2}", fps);
+            frame_count = 0;
+            fps_timer = Instant::now();
+        }
+
+        // 4. Оганичение FPS
+        let frame_time = previous_frame.elapsed();
+        if frame_time < target_frame_time {
+            sleep(target_frame_time - frame_time);
+        }
+        previous_frame = Instant::now();
     }
 }
