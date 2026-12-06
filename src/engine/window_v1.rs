@@ -5,6 +5,14 @@ use std::ffi::c_void;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
+type COLORREF = u32;
+type HBRUSH = *mut c_void;
+type HCURSOR = *mut c_void;
+type HICON = *mut c_void;
+type HINSTANCE = *mut c_void;
+type HWND = *mut c_void;
+type LRESULT = isize;
+
 // const COLOR_WINDOW: usize = 0x5;
 const IDC_ARROW: usize = 0x7F00;
 const PM_REMOVE: u32 = 0x1;
@@ -26,14 +34,6 @@ const fn rgb(r: u32, g: u32, b: u32) -> COLORREF {
 // const RGB_BLACK: COLORREF = rgb(0x00, 0x00, 0x00);
 // const RGB_WHITE: COLORREF = rgb(0xFF, 0xFF, 0xFF);
 const RGB_BEIGE: COLORREF = rgb(0xFF, 0xE6, 0xC8);
-
-type COLORREF = u32;
-type HBRUSH = *mut c_void;
-type HCURSOR = *mut c_void;
-type HICON = *mut c_void;
-type HINSTANCE = *mut c_void;
-type HWND = *mut c_void;
-type LRESULT = isize;
 
 #[repr(C)]
 struct WNDCLASSW {
@@ -205,7 +205,12 @@ pub fn register_window_class() {
     let mut fps_timer = Instant::now();
 
     loop {
-        // 1. Забарть и обрабоать сообщения Windows
+        // 1. Delta и сброс - в одной точке, до всей работы
+        let now = Instant::now();
+        let delta_seconds = (now - previous_frame).as_secs_f32();
+        previous_frame = now;
+
+        // 2. Сообщения
         while unsafe { PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_REMOVE) } != 0 {
             if msg.message == WM_QUIT {
                 return;
@@ -217,12 +222,12 @@ pub fn register_window_class() {
             }
         }
 
-        // 2. Логика кадра
-        let delta_seconds = previous_frame.elapsed().as_secs_f32();
+        // 3. Логика
+        // update(delta_seconds);
 
-        // Обновление игры ...
+        // 4. Рендер
 
-        // 3. Считывание кадра и вывод FPS
+        // 5. Считывание кадра и вывод FPS
         frame_count += 1;
         let fps_elapsed = fps_timer.elapsed();
 
@@ -233,7 +238,7 @@ pub fn register_window_class() {
             fps_timer = Instant::now();
         }
 
-        // 4. Оганичение FPS
+        // 6. Оганичение FPS
         let frame_time = previous_frame.elapsed();
         if frame_time < target_frame_time {
             sleep(target_frame_time - frame_time);
