@@ -5,7 +5,7 @@ use std::ffi::c_void;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-const COLOR_WINDOW: usize = 0x5;
+// const COLOR_WINDOW: usize = 0x5;
 const IDC_ARROW: usize = 0x7F00;
 const PM_REMOVE: u32 = 0x1;
 const SW_SHOW: i32 = 0x5;
@@ -14,6 +14,20 @@ const WM_DESTROY: u32 = 0x2; // Окно уже уничтожается
 const WM_QUIT: u32 = 0x12;
 const WS_OVERLAPPEDWINDOW: u32 = 0xCF0000; // Готовая комбинация стандартных стилей окна
 
+// Color constants
+
+const fn rgb(r: u32, g: u32, b: u32) -> COLORREF {
+    r | (g << 8) | (b << 16)
+}
+
+// const RGB_RED: COLORREF = rgb(0xFF, 0x00, 0x00);
+// const RGB_GREEN: COLORREF = rgb(0x00, 0xFF, 0x00);
+// const RGB_BLUE: COLORREF = rgb(0x00, 0x00, 0xFF);
+// const RGB_BLACK: COLORREF = rgb(0x00, 0x00, 0x00);
+// const RGB_WHITE: COLORREF = rgb(0xFF, 0xFF, 0xFF);
+const RGB_BEIGE: COLORREF = rgb(0xFF, 0xE6, 0xC8);
+
+type COLORREF = u32;
 type HBRUSH = *mut c_void;
 type HCURSOR = *mut c_void;
 type HICON = *mut c_void;
@@ -93,6 +107,11 @@ unsafe extern "system" {
     fn GetLastError() -> u32;
 }
 
+#[link(name = "gdi32")]
+unsafe extern "system" {
+    fn CreateSolidBrush(color: COLORREF) -> HBRUSH;
+}
+
 // Объявление функции, которая будет обрабатывать сообщения Windows
 unsafe extern "system" fn window_proc(
     hwnd: HWND,
@@ -128,6 +147,7 @@ pub fn register_window_class() {
 
     // Получение значения дескриптора текущей программы
     let h_instance = unsafe { GetModuleHandleW(std::ptr::null()) };
+    let brush: HBRUSH = unsafe { CreateSolidBrush(RGB_BEIGE) };
 
     let window_class = WNDCLASSW {
         style: 0,
@@ -137,7 +157,7 @@ pub fn register_window_class() {
         hInstance: h_instance,
         hIcon: std::ptr::null_mut(),
         hCursor: unsafe { LoadCursorW(std::ptr::null_mut(), IDC_ARROW as *const u16) },
-        hbrBackground: (COLOR_WINDOW + 1) as HBRUSH,
+        hbrBackground: brush,
         lpszMenuName: std::ptr::null(),
         lpszClassName: class_name.as_ptr(),
     };
@@ -199,6 +219,7 @@ pub fn register_window_class() {
 
         // 2. Логика кадра
         let delta_seconds = previous_frame.elapsed().as_secs_f32();
+
         // Обновление игры ...
 
         // 3. Считывание кадра и вывод FPS
