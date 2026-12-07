@@ -1,4 +1,4 @@
-# Game Engine
+# Delta Engine
 
 A simple 2D game engine. Designed for top-down games (especially RPGs and sandbox games).
 
@@ -10,15 +10,15 @@ BUT I think this project could turn into a decent, minimalist, console-style 2D 
 ## Project structure
 
 ```
-test-game-engine/
+delta-engine/
 |
 ├── src/
 |    └── main.rs     # Application entry point
 |
-├── .gitignore       #
+├── .gitignore
 ├── Cargo.toml       # Project configuration
 ├── Cargo.lock       # Dependency lockfile
-├── LICENSE          # 
+├── LICENSE
 └── README.md        # Project documentation (this is file)
 ```
 
