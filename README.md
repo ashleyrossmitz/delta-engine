@@ -4,7 +4,7 @@ A simple 2D game engine. Designed for top-down games (especially RPGs and sandbo
 
 ## About
 
-This is a pet project I'm using to learn the Rust, so I don't think it should be taken too seriously.
+This is a pet project I'm using to learn Rust, so I don't think it should be taken too seriously.
 BUT I think this project could turn into a decent, minimalist, console-style 2D game engine for indie games.
 
 ## Project structure
@@ -28,6 +28,11 @@ delta-engine/
 
 ## TODO
 - [x] Create window
+- [ ] Write a handler for system events
 - [ ] Write a game loop
+- [ ] Add error handing for window_create() in main()
 - [ ] Framebuffer (pixel array, RGB, index, coordinates)
 - [ ] Primitive graphics
+- [ ] Separate: Input, Update and Render
+- [ ] Define the `platform`'s responsibility
+- [ ] Improve README

@@ -3,7 +3,10 @@ mod platform;
 use platform::window::create_window;
 
 fn main() {
-    let mut window: minifb::Window = create_window();
+    // game loop here
+
+    // This is put in game_loop.rs
+    let mut window = create_window();
 
     while window.is_open() {
         window.update();
