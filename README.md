@@ -28,5 +28,6 @@ delta-engine/
 
 ## TODO
 - [x] Create window
+- [ ] Write a game loop
 - [ ] Framebuffer (pixel array, RGB, index, coordinates)
 - [ ] Primitive graphics
