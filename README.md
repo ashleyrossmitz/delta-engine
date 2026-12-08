@@ -13,16 +13,20 @@ BUT I think this project could turn into a decent, minimalist, console-style 2D 
 delta-engine/
 |
 ├── src/
-|    └── main.rs     # Application entry point
+|    ├── main.rs         # Application entry point
+|    └── platform
+|         ├── mod.rs
+|         ├── input.rs
+│         └── window.rs
 |
 ├── .gitignore
-├── Cargo.toml       # Project configuration
-├── Cargo.lock       # Dependency lockfile
+├── Cargo.toml           # Project configuration
+├── Cargo.lock           # Dependency lockfile
 ├── LICENSE
-└── README.md        # Project documentation (this is file)
+└── README.md            # Project documentation (this is file)
 ```
 
 ## TODO
-- [ ] Create window
+- [x] Create window
 - [ ] Framebuffer (pixel array, RGB, index, coordinates)
 - [ ] Primitive graphics
