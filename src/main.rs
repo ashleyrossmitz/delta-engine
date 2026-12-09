@@ -1,12 +1,12 @@
 mod platform;
 
-use platform::window::create_window;
+use platform::window::ObjWindow;
 
 fn main() {
     // game loop here
 
     // This is put in game_loop.rs
-    let mut window = match create_window() {
+    let mut window = match ObjWindow::new() {
         Ok(window) => window,
         Err(error) => {
             eprintln!("Window creation failed: {}", error);
