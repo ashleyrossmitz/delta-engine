@@ -7,7 +7,7 @@ pub enum Key {
     Esc,
 }
 
-pub fn convert_key(key: Key) -> minifb::Key {
+pub(crate) fn convert_key(key: Key) -> minifb::Key {
     match key {
         Key::W => minifb::Key::W,
         Key::A => minifb::Key::A,
