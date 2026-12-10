@@ -1,13 +1,14 @@
-use minifb::{Window, WindowOptions};
+use crate::platform::input;
+use minifb::WindowOptions;
 
 const WIDTH: usize = 800;
 const HEIGHT: usize = 600;
 
-pub struct ObjWindow {
-    window: Window,
+pub struct Window {
+    window: minifb::Window,
 }
 
-impl ObjWindow {
+impl Window {
     pub fn new() -> Result<Self, minifb::Error> {
         let options = WindowOptions {
             resize: true,
@@ -15,7 +16,7 @@ impl ObjWindow {
             ..WindowOptions::default()
         };
 
-        let window = Window::new("Delta Engine", WIDTH, HEIGHT, options)?;
+        let window = minifb::Window::new("Delta Engine", WIDTH, HEIGHT, options)?;
 
         Ok(Self { window })
     }
@@ -26,5 +27,11 @@ impl ObjWindow {
 
     pub fn update(&mut self) {
         self.window.update();
+    }
+
+    pub fn key_is_pressed(&self, key: input::Key) -> bool {
+        let key = input::convert_key(key);
+
+        self.window.is_key_down(key)
     }
 }
