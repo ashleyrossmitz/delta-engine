@@ -30,9 +30,9 @@ delta-engine/
 - [x] Create window
 - [x] Add error handing for window_create() in main()
 - [x] Write an FPS counter
-- [ ] Add `delta_time` to the FPS counter so that object speed does not depend on the PC
+- [x] Add `delta_time` to the FPS counter so that object speed does not depend on the PC
+- [x] Write a game loop
 - [ ] Write a handler for system events
-- [ ] Write a game loop
 - [ ] Framebuffer (pixel array, RGB, index, coordinates)
 - [ ] Primitive graphics
 - [ ] Separate: Input, Update and Render
