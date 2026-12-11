@@ -11,19 +11,27 @@ BUT I think this project could turn into a decent, minimalist, console-style 2D 
 
 ```
 delta-engine/
-|
+│
 ├── src/
-|    ├── main.rs         # Application entry point
-|    └── platform
-|         ├── mod.rs
-|         ├── input.rs
-│         └── window.rs
-|
-├── .gitignore
-├── Cargo.toml           # Project configuration
-├── Cargo.lock           # Dependency lockfile
+│   ├── main.rs
+│   ├── lib.rs
+│   │
+│   ├── core/
+│   │   ├── mod.rs
+│   │   └── game_loop.rs
+│   │
+│   ├── platform/
+│   │   ├── mod.rs
+│   │   ├── input.rs
+│   │   └── window.rs
+│   │
+│   └── renderer/
+│       └── mod.rs
+│
+├── Cargo.toml
+├── Cargo.lock
 ├── LICENSE
-└── README.md            # Project documentation (this is file)
+└── README.md
 ```
 
 ## TODO
