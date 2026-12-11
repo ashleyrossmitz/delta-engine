@@ -21,6 +21,7 @@ fn main() {
     };
 
     let mut time_1 = Instant::now();
+    let mut time = time_1;
     let mut fps = 0;
 
     while window.is_open() {
@@ -30,10 +31,12 @@ fn main() {
         window.update();
 
         let time_2 = Instant::now();
-        let duration = time_2 - time_1;
-        let duration_sec = duration.as_secs_f64();
+        let duration = (time_2 - time_1).as_secs_f64();
 
-        if duration_sec >= 1.0 {
+        let delta_time = (time_2 - time).as_secs_f64();
+        time = time_2;
+
+        if duration >= 1.0 {
             println!("FPS: {}", fps);
             fps = 0;
             time_1 = time_2;
