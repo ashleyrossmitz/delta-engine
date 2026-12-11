@@ -1,9 +1,9 @@
 // Test file.
-// all main functions located in lib.rs, brcouse Delta Engine is library
+// all main functions located in lib.rs, because Delta Engine is library
 
 mod platform;
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use platform::input::Key;
 use platform::window::Window;
@@ -23,25 +23,52 @@ fn main() {
     let mut time_1 = Instant::now();
     let mut time = time_1;
     let mut fps = 0;
+    let dur = Duration::from_millis(17);
+
+    let mut x = 0.00;
+    let speed = 100.00;
 
     while window.is_open() {
-        if window.key_is_pressed(Key::Esc) {
-            break;
-        }
+        let frame_start = Instant::now();
+
         window.update();
 
         let time_2 = Instant::now();
-        let duration = (time_2 - time_1).as_secs_f64();
+        let fps_print_dur = (time_2 - time_1).as_secs_f64();
 
-        let delta_time = (time_2 - time).as_secs_f64();
+        let mut delta_time = (time_2 - time).as_secs_f64();
+
+        if delta_time > 0.05 {
+            delta_time = 0.05;
+        }
+
         time = time_2;
 
-        if duration >= 1.0 {
+        // игровой цикл
+        if window.key_is_pressed(Key::Esc) {
+            break;
+        }
+
+        if window.key_is_pressed(Key::D) {
+            x += speed * delta_time;
+        }
+
+        if window.key_is_pressed(Key::A) {
+            x -= speed * delta_time;
+        }
+
+        if fps_print_dur >= 1.0 {
+            println!("Postion: {}", x);
             println!("FPS: {}", fps);
             fps = 0;
             time_1 = time_2;
         }
 
         fps += 1;
+
+        let frame_time = frame_start.elapsed();
+        if frame_time < dur {
+            std::thread::sleep(dur - frame_time);
+        }
     }
 }
