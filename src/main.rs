@@ -1,17 +1,14 @@
-// Test file.
-// all main functions located in lib.rs, because Delta Engine is library
-
+mod engine;
 mod platform;
-
-use std::time::{Duration, Instant};
 
 use platform::input::Key;
 use platform::window::Window;
+use std::time::{Duration, Instant};
+
+use crate::engine::time::Time;
 
 fn main() {
-    // game loop here
-
-    // This is put in game_loop.rs
+    // Creating a window and handling errors during creation
     let mut window = match Window::new() {
         Ok(window) => window,
         Err(error) => {
@@ -20,55 +17,63 @@ fn main() {
         }
     };
 
-    let mut time_1 = Instant::now();
-    let mut time = time_1;
-    let mut fps = 0;
-    let dur = Duration::from_millis(17);
+    // Time-related variables
+    let mut second_start = Instant::now();
+    let mut previous_frame_start = second_start;
+    let mut fps_count = 0;
+    let target_frame_time = Duration::from_millis(17);
 
+    let mut time = Time::new(target_frame_time);
+
+    // Parameters of a fictional object
     let mut x = 0.00;
     let speed = 100.00;
 
+    // ---------- Game loop ----------
     while window.is_open() {
         let frame_start = Instant::now();
 
+        // 1. Handling system events
         window.update();
 
-        let time_2 = Instant::now();
-        let fps_print_dur = (time_2 - time_1).as_secs_f64();
-
-        let mut delta_time = (time_2 - time).as_secs_f64();
+        // 2. Calculating delta_time
+        let now = Instant::now();
+        let second_elapsed = (now - second_start).as_secs_f64();
+        let mut delta_time = (now - previous_frame_start).as_secs_f64();
 
         if delta_time > 0.05 {
             delta_time = 0.05;
         }
 
-        time = time_2;
+        previous_frame_start = now;
 
-        // игровой цикл
-        if window.key_is_pressed(Key::Esc) {
+        // 3. Processing user input
+        if window.is_key_down(Key::Esc) {
             break;
         }
 
-        if window.key_is_pressed(Key::D) {
+        if window.is_key_down(Key::D) {
             x += speed * delta_time;
         }
 
-        if window.key_is_pressed(Key::A) {
+        if window.is_key_down(Key::A) {
             x -= speed * delta_time;
         }
 
-        if fps_print_dur >= 1.0 {
+        // 4. Outputting FPS to the console
+        if second_elapsed >= 1.0 {
             println!("Postion: {}", x);
-            println!("FPS: {}", fps);
-            fps = 0;
-            time_1 = time_2;
+            println!("FPS: {}", fps_count);
+            fps_count = 0;
+            second_start = now;
         }
 
-        fps += 1;
+        fps_count += 1;
 
-        let frame_time = frame_start.elapsed();
-        if frame_time < dur {
-            std::thread::sleep(dur - frame_time);
+        // 5. Limiting the frame rate to ~60 (58) FPS — 17 ms per frame
+        let frame_work_duration = frame_start.elapsed();
+        if frame_work_duration < target_frame_time {
+            std::thread::sleep(target_frame_time - frame_work_duration);
         }
     }
 }
