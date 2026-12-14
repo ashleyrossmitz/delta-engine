@@ -1,15 +1,22 @@
 mod engine;
 mod platform;
 
+use crate::engine::time::Time;
 use platform::input::Key;
 use platform::window::Window;
 use std::time::{Duration, Instant};
 
-use crate::engine::time::Time;
+const WIDTH: usize = 800;
+const HEIGHT: usize = 600;
+
+fn rgb(r: u8, g: u8, b: u8) -> u32 {
+    let (r, g, b) = (r as u32, g as u32, b as u32);
+    (r << 16) | (g << 8) | b
+}
 
 fn main() {
     // Creating a window and handling errors during creation
-    let mut window = match Window::new() {
+    let mut window = match Window::new(WIDTH, HEIGHT) {
         Ok(window) => window,
         Err(error) => {
             eprintln!("Window creation failed: {}", error);
@@ -17,12 +24,7 @@ fn main() {
         }
     };
 
-    // Time-related variables
-    let mut second_start = Instant::now();
-    let mut previous_frame_start = second_start;
-    let mut fps_count = 0;
     let target_frame_time = Duration::from_millis(17);
-
     let mut time = Time::new(target_frame_time);
 
     // Parameters of a fictional object
@@ -33,21 +35,11 @@ fn main() {
     while window.is_open() {
         let frame_start = Instant::now();
 
-        // 1. Handling system events
-        window.update();
+        window.update(WIDTH, HEIGHT, rgb(175, 238, 238));
 
-        // 2. Calculating delta_time
-        let now = Instant::now();
-        let second_elapsed = (now - second_start).as_secs_f64();
-        let mut delta_time = (now - previous_frame_start).as_secs_f64();
+        let delta_time = Time::begin_frame(&mut time);
 
-        if delta_time > 0.05 {
-            delta_time = 0.05;
-        }
-
-        previous_frame_start = now;
-
-        // 3. Processing user input
+        // --------- Processing user input ----------
         if window.is_key_down(Key::Esc) {
             break;
         }
@@ -60,20 +52,14 @@ fn main() {
             x -= speed * delta_time;
         }
 
-        // 4. Outputting FPS to the console
-        if second_elapsed >= 1.0 {
-            println!("Postion: {}", x);
-            println!("FPS: {}", fps_count);
-            fps_count = 0;
-            second_start = now;
+        let now = Instant::now();
+        let second_elapsed = (now - time.second_start).as_secs_f64();
+
+        if second_elapsed > 1.0 {
+            println!("X position: {:.2}", x);
         }
 
-        fps_count += 1;
-
-        // 5. Limiting the frame rate to ~60 (58) FPS — 17 ms per frame
-        let frame_work_duration = frame_start.elapsed();
-        if frame_work_duration < target_frame_time {
-            std::thread::sleep(target_frame_time - frame_work_duration);
-        }
+        Time::show_fps(&mut time);
+        Time::frame_limit(&time, frame_start);
     }
 }
