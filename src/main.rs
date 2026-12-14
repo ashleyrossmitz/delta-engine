@@ -56,19 +56,19 @@ fn main() {
             break;
         }
 
-        if window.is_key_down(Key::W) {
+        if window.is_key_down(Key::W) && square_y > 0.0 {
             square_y -= speed * delta_time;
         }
 
-        if window.is_key_down(Key::A) {
+        if window.is_key_down(Key::A) && square_x > 0.0 {
             square_x -= speed * delta_time;
         }
 
-        if window.is_key_down(Key::S) {
+        if window.is_key_down(Key::S) && (square_y + square_size as f64) < HEIGHT as f64 {
             square_y += speed * delta_time;
         }
 
-        if window.is_key_down(Key::D) {
+        if window.is_key_down(Key::D) && (square_x + square_size as f64) < WIDTH as f64 {
             square_x += speed * delta_time;
         }
 
