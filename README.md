@@ -14,35 +14,14 @@ delta-engine/
 │
 ├── src/
 │   ├── main.rs
-│   ├── lib.rs
 │   │
-│   ├── core/
-│   │   ├── mod.rs
-│   │   └── game_loop.rs
-│   │
-│   ├── platform/
-│   │   ├── mod.rs
-│   │   ├── input.rs
-│   │   └── window.rs
-│   │
-│   └── renderer/
-│       └── mod.rs
+│   └── platform/
+│       ├── mod.rs
+│       ├── input.rs
+│       └── window.rs
 │
 ├── Cargo.toml
 ├── Cargo.lock
 ├── LICENSE
 └── README.md
 ```
-
-## TODO
-- [x] Create window
-- [x] Add error handing for window_create() in main()
-- [x] Write an FPS counter
-- [x] Add `delta_time` to the FPS counter so that object speed does not depend on the PC
-- [x] Write a game loop
-- [ ] Write a handler for system events
-- [ ] Framebuffer (pixel array, RGB, index, coordinates)
-- [ ] Primitive graphics
-- [ ] Separate: Input, Update and Render
-- [ ] Define the `platform`'s responsibility
-- [ ] Improve README
