@@ -22,20 +22,7 @@ impl Window {
         self.window.is_open()
     }
 
-    pub fn update(&mut self, width: usize, height: usize, color: u32) {
-        let mut buffer: Vec<u32> = vec![color; width * height];
-
-        let x = 300;
-        let y = 200;
-        let size = 100;
-
-        // Рисуем квадрат
-        for py in y..y + size {
-            for px in x..x + size {
-                buffer[py * width + px] = 0xD2691E;
-            }
-        }
-
+    pub fn update(&mut self, width: usize, height: usize, buffer: Vec<u32>) {
         self.window
             .update_with_buffer(&buffer, width, height)
             .unwrap();

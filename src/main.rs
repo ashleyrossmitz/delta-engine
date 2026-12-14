@@ -28,14 +28,26 @@ fn main() {
     let mut time = Time::new(target_frame_time);
 
     // Parameters of a fictional object
-    let mut x = 0.00;
-    let speed = 100.00;
+    let speed = 300.00;
+
+    let mut square_x = 0.00;
+    let mut square_y = 250.00;
+    let square_size = 100;
 
     // ---------- Game loop ----------
     while window.is_open() {
         let frame_start = Instant::now();
 
-        window.update(WIDTH, HEIGHT, rgb(175, 238, 238));
+        let mut buffer: Vec<u32> = vec![rgb(175, 238, 238); WIDTH * HEIGHT];
+        buffer.fill(rgb(175, 238, 238));
+
+        for py in square_y as usize..square_y as usize + square_size {
+            for px in square_x as usize..square_x as usize + square_size {
+                buffer[py * WIDTH + px] = 0xD2691E;
+            }
+        }
+
+        window.update(WIDTH, HEIGHT, buffer);
 
         let delta_time = Time::begin_frame(&mut time);
 
@@ -44,19 +56,27 @@ fn main() {
             break;
         }
 
-        if window.is_key_down(Key::D) {
-            x += speed * delta_time;
+        if window.is_key_down(Key::W) {
+            square_y -= speed * delta_time;
         }
 
         if window.is_key_down(Key::A) {
-            x -= speed * delta_time;
+            square_x -= speed * delta_time;
+        }
+
+        if window.is_key_down(Key::S) {
+            square_y += speed * delta_time;
+        }
+
+        if window.is_key_down(Key::D) {
+            square_x += speed * delta_time;
         }
 
         let now = Instant::now();
         let second_elapsed = (now - time.second_start).as_secs_f64();
 
         if second_elapsed > 1.0 {
-            println!("X position: {:.2}", x);
+            println!("xy: {}, {}", square_x, square_y);
         }
 
         Time::show_fps(&mut time);
