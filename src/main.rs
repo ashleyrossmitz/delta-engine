@@ -28,11 +28,11 @@ fn main() {
     let mut time = Time::new(target_frame_time);
 
     // Parameters of a fictional object
-    let speed = 300.00;
+    let speed = 500.00;
 
     let mut square_x = 0.00;
     let mut square_y = 250.00;
-    let square_size = 100;
+    let square_size = 50;
 
     // ---------- Game loop ----------
     while window.is_open() {
@@ -50,25 +50,29 @@ fn main() {
         window.update(WIDTH, HEIGHT, buffer);
 
         let delta_time = Time::begin_frame(&mut time);
+        let pixel_move = speed * delta_time;
 
         // --------- Processing user input ----------
         if window.is_key_down(Key::Esc) {
             break;
         }
 
-        if window.is_key_down(Key::W) && square_y > 0.0 {
+        if window.is_key_down(Key::W) && square_y - pixel_move >= 0.0 {
             square_y -= speed * delta_time;
         }
 
-        if window.is_key_down(Key::A) && square_x > 0.0 {
+        if window.is_key_down(Key::A) && square_x - pixel_move >= 0.0 {
             square_x -= speed * delta_time;
         }
 
-        if window.is_key_down(Key::S) && (square_y + square_size as f64) < HEIGHT as f64 {
+        if window.is_key_down(Key::S)
+            && (square_y + square_size as f64) + pixel_move < HEIGHT as f64
+        {
             square_y += speed * delta_time;
         }
 
-        if window.is_key_down(Key::D) && (square_x + square_size as f64) < WIDTH as f64 {
+        if window.is_key_down(Key::D) && (square_x + square_size as f64) + pixel_move < WIDTH as f64
+        {
             square_x += speed * delta_time;
         }
 
