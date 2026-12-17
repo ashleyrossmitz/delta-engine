@@ -4,7 +4,7 @@
 - [x] make the square move using WASD (game loop)
 - [x] set window boundaries so that the object cannot move beyond them
 - [x] fix a bug that causes the program to crash when an object moves past the bottom edge of the window
-- [ ] fix a bug: when touching the window boundary, there is a gap between that boundary and the square.
+- [x] fix a bug: when touching the window boundary, there is a gap between that boundary and the square.
 - [ ] fix a bug where movement speed when moving diagonally is 1.41 times higher
 - [ ] separate the rendering logic into a distinct module, apart from the core application logic
 
