@@ -58,22 +58,42 @@ fn main() {
         }
 
         if window.is_key_down(Key::W) && square_y - pixel_move >= 0.0 {
-            square_y -= speed * delta_time;
+            let distance_left = square_y - pixel_move;
+            if distance_left < pixel_move {
+                square_y -= pixel_move + distance_left;
+            } else {
+                square_y -= pixel_move;
+            }
         }
 
         if window.is_key_down(Key::A) && square_x - pixel_move >= 0.0 {
-            square_x -= speed * delta_time;
+            let distance_left = square_x - pixel_move;
+            if distance_left < pixel_move {
+                square_x -= pixel_move + distance_left;
+            } else {
+                square_x -= pixel_move;
+            }
+            
         }
 
         if window.is_key_down(Key::S)
             && (square_y + square_size as f64) + pixel_move < HEIGHT as f64
         {
-            square_y += speed * delta_time;
+            let distance_left = HEIGHT as f64 - ((square_y + square_size as f64) + pixel_move);
+            if distance_left < pixel_move {
+                square_y += pixel_move + distance_left;
+            } else {
+                square_y += pixel_move;
+            }
         }
 
-        if window.is_key_down(Key::D) && (square_x + square_size as f64) + pixel_move < WIDTH as f64
-        {
-            square_x += speed * delta_time;
+        if window.is_key_down(Key::D) && (square_x + square_size as f64) + pixel_move < WIDTH as f64 {
+            let distance_left = WIDTH as f64 - ((square_x + square_size as f64) + pixel_move);
+            if distance_left < pixel_move {
+                square_x += pixel_move + distance_left;
+            } else {
+                square_x += pixel_move;
+            }
         }
 
         let now = Instant::now();
