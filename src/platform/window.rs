@@ -6,7 +6,7 @@ pub struct Window {
 }
 
 impl Window {
-    pub fn new(width: usize, height: usize) -> Result<Self, minifb::Error> {
+    pub(crate) fn new(width: usize, height: usize) -> Result<Self, minifb::Error> {
         let options = WindowOptions {
             resize: true,
             title: true,
@@ -18,17 +18,17 @@ impl Window {
         Ok(Self { window })
     }
 
-    pub fn is_open(&self) -> bool {
+    pub(crate) fn is_open(&self) -> bool {
         self.window.is_open()
     }
 
-    pub fn update(&mut self, width: usize, height: usize, buffer: Vec<u32>) {
+    pub(crate) fn update(&mut self, width: usize, height: usize, buffer: &[u32]) {
         self.window
             .update_with_buffer(&buffer, width, height)
             .unwrap();
     }
 
-    pub fn is_key_down(&self, key: input::Key) -> bool {
+    pub(crate) fn is_key_down(&self, key: input::Key) -> bool {
         let key = input::convert_key(key);
 
         self.window.is_key_down(key)

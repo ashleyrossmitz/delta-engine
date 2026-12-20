@@ -2,6 +2,7 @@ mod engine;
 mod platform;
 
 use crate::engine::time::Time;
+use crate::engine::renderer::Renderer;
 use platform::input::Key;
 use platform::window::Window;
 use std::time::{Duration, Instant};
@@ -9,12 +10,11 @@ use std::time::{Duration, Instant};
 const WIDTH: usize = 800;
 const HEIGHT: usize = 600;
 
-fn rgb(r: u8, g: u8, b: u8) -> u32 {
-    let (r, g, b) = (r as u32, g as u32, b as u32);
-    (r << 16) | (g << 8) | b
-}
-
 fn main() {
+    // Colors in HEX format
+    let black_color = Renderer::rgb(0, 0, 0);
+    let white_color = Renderer::rgb(255, 255, 255);
+
     // Creating a window and handling errors during creation
     let mut window = match Window::new(WIDTH, HEIGHT) {
         Ok(window) => window,
@@ -24,36 +24,27 @@ fn main() {
         }
     };
 
-    let target_frame_time = Duration::from_millis(17);
+    // Time
+    let target_frame_time = Duration::from_secs_f64(1.0 / 60.0);
     let mut time = Time::new(target_frame_time);
+    
+    // Renderer
+    let mut renderer = Renderer::new(black_color, WIDTH, HEIGHT);
 
-    // Parameters of a fictional object
+    // Object parameters
     let speed = 500.00;
-
-    let mut square_x = 0.00;
-    let mut square_y = 250.00;
+    let mut square_x = 375.00;
+    let mut square_y = 275.00;
     let square_size = 50;
 
     // ---------- Game loop ----------
     while window.is_open() {
         let frame_start = Instant::now();
 
-        let mut buffer: Vec<u32> = vec![rgb(175, 238, 238); WIDTH * HEIGHT];
-
-        for py in square_y as usize..square_y as usize + square_size {
-            for px in square_x as usize..square_x as usize + square_size {
-                buffer[py * WIDTH + px] = 0xD2691E;
-            }
-        }
-
-        window.update(WIDTH, HEIGHT, buffer);
-
+        // Input
         let mut direction_x: f64 = 0.0;
         let mut direction_y: f64 = 0.0;
 
-        let delta_time = Time::begin_frame(&mut time);
-
-        // --------- Processing user input ----------
         if window.is_key_down(Key::Esc) {
             break;
         }
@@ -74,7 +65,8 @@ fn main() {
             direction_x = 1.0;
         }
 
-        // --------- Change in Coordinates ----------
+        // Update coordinates
+        let delta_time = Time::begin_frame(&mut time);
 
         let vector_length = (direction_x * direction_x + direction_y * direction_y).sqrt();
 
@@ -89,9 +81,9 @@ fn main() {
         square_x = (square_x + move_x).clamp(0.0, (WIDTH - square_size) as f64);
         square_y = (square_y + move_y).clamp(0.0, (HEIGHT - square_size) as f64);
 
-        // -------------------------------------------
+        // Show coordinates and FPS in terminal
         let now = Instant::now();
-        let second_elapsed = (now - time.second_start).as_secs_f64();
+        let second_elapsed = (now - time.debug_start).as_secs_f64();
 
         if second_elapsed > 1.0 {
             print!("\x1B[2J\x1B[H");
@@ -99,9 +91,19 @@ fn main() {
                 square_x + (square_size / 2) as f64,
                 square_y + (square_size / 2) as f64
             );
+            time.debug_start = now;
         }
 
         Time::show_fps(&mut time);
+
+        // Render
+        renderer.clear();
+        renderer.draw_square(square_x, square_y, square_size, white_color);
+
+        // Present
+        window.update(WIDTH, HEIGHT, renderer.buffer());
+
+        // Frame limit 60
         Time::frame_limit(&time, frame_start);
     }
 }

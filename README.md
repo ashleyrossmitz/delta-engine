@@ -17,6 +17,7 @@ delta-engine/
 │   │
 │   ├── engine/
 │   │   ├── mod.rs
+│   │   ├── renderer.rs
 │   │   └── time.rs
 │   │
 │   └── platform/
