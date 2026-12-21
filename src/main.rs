@@ -3,6 +3,7 @@ mod platform;
 
 use crate::engine::time::Time;
 use crate::engine::renderer::Renderer;
+use crate::engine::game_objects::Player;
 use platform::input::Key;
 use platform::window::Window;
 use std::time::{Duration, Instant};
@@ -14,6 +15,7 @@ fn main() {
     // Colors in HEX format
     let black_color = Renderer::rgb(0, 0, 0);
     let white_color = Renderer::rgb(255, 255, 255);
+    let yellow_color = Renderer::rgb(255, 255, 0);
 
     // Creating a window and handling errors during creation
     let mut window = match Window::new(WIDTH, HEIGHT) {
@@ -31,11 +33,15 @@ fn main() {
     // Renderer
     let mut renderer = Renderer::new(black_color, WIDTH, HEIGHT);
 
-    // Object parameters
-    let speed = 500.00;
-    let mut square_x = 375.00;
-    let mut square_y = 275.00;
-    let square_size = 50;
+    // Game Object
+    let mut player = Player::new(375.0, 275.0, 300.0, 75);
+
+    // Coin
+    let mut coin_exist = true;
+    let mut coin_count = 0;
+    let coin_x = 400.0;
+    let coin_y = 450.0;
+    let coin_size = 25;
 
     // ---------- Game loop ----------
     while window.is_open() {
@@ -75,11 +81,20 @@ fn main() {
             direction_y = direction_y / vector_length;
         }
 
-        let move_x = speed * delta_time * direction_x;
-        let move_y = speed * delta_time * direction_y;
+        let move_x = player.speed * delta_time * direction_x;
+        let move_y = player.speed * delta_time * direction_y;
 
-        square_x = (square_x + move_x).clamp(0.0, (WIDTH - square_size) as f64);
-        square_y = (square_y + move_y).clamp(0.0, (HEIGHT - square_size) as f64);
+        player.x = (player.x + move_x).clamp(0.0, (WIDTH - player.size) as f64);
+        player.y = (player.y + move_y).clamp(0.0, (HEIGHT - player.size) as f64);
+
+        // check collision
+        if player.x + player.size as f64 > coin_x
+            && player.x < coin_x + coin_size as f64
+            && player.y + player.size as f64 > coin_y
+            && player.y < coin_y + coin_size as f64 {
+                coin_count = 1;
+                coin_exist = false;
+            }
 
         // Show coordinates and FPS in terminal
         let now = Instant::now();
@@ -88,9 +103,10 @@ fn main() {
         if second_elapsed > 1.0 {
             print!("\x1B[2J\x1B[H");
             println!("xy: {:.2}, {:.2}",
-                square_x + (square_size / 2) as f64,
-                square_y + (square_size / 2) as f64
+                player.x + (player.size / 2) as f64,
+                player.y + (player.size / 2) as f64
             );
+            println!("Coins: {}", coin_count);
             time.debug_start = now;
         }
 
@@ -98,7 +114,8 @@ fn main() {
 
         // Render
         renderer.clear();
-        renderer.draw_square(square_x, square_y, square_size, white_color);
+        if coin_exist { renderer.draw_square(coin_x, coin_y, coin_size, yellow_color); }
+        renderer.draw_square(player.x, player.y, player.size, white_color);
 
         // Present
         window.update(WIDTH, HEIGHT, renderer.buffer());
