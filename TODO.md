@@ -10,9 +10,9 @@
 
 ## GameObject's
 
-- [ ] add the game_objects module
-- [ ] add a Player structure and define a creation function for it
-- [ ] add a coin that, upon contact, resets the coin counter to 1
+- [x] add the game_objects module
+- [x] add a Player structure and define a creation function for it
+- [x] add a coin that, upon contact, resets the coin counter to 1
 - [ ] create a coin as a separate structure within game_objects
 - [ ] create separate collisions for each object
 - [ ] separate the logic for detecting object collisions into a distinct function/module
