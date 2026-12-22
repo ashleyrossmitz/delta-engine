@@ -4,11 +4,12 @@ mod physics;
 
 use crate::engine::time::Time;
 use crate::engine::renderer::Renderer;
-use crate::engine::game_objects::{Player, Coin};
+use crate::engine::game_objects::{Player, Coin, CoinManager};
 use crate::physics::collider::Collider;
 use platform::input::Key;
 use platform::window::Window;
 use std::time::{Duration, Instant};
+use rand::RngExt;
 
 const WIDTH: usize = 800;
 const HEIGHT: usize = 600;
@@ -18,6 +19,8 @@ fn main() {
     let background_color = Renderer::rgb(22, 25, 26);
     let player_color = Renderer::rgb(200, 40, 0);
     let coin_color = Renderer::rgb(182, 242, 99);
+
+    let mut rng = rand::rng();
 
     // Creating a window and handling errors during creation
     let mut window = match Window::new(WIDTH, HEIGHT) {
@@ -37,7 +40,9 @@ fn main() {
 
     // Game Objects
     let mut player = Player::new(375.0, 275.0, 500.0, 75);
-    let mut coin = Coin::new(400.0, 400.0, 25);
+
+    let mut coins = CoinManager::new();
+    let coin_size = 25;
 
     // ---------- Game loop ----------
     while window.is_open() {
@@ -82,13 +87,25 @@ fn main() {
         player.x = (player.x + move_x).clamp(0.0, (WIDTH - player.size) as f64);
         player.y = (player.y + move_y).clamp(0.0, (HEIGHT - player.size) as f64);
 
+        if coins.coins.is_empty() {
+            let coin_x = rng.random_range(1..=WIDTH-coin_size);
+            let coin_y = rng.random_range(1..=HEIGHT-coin_size);
+
+            let coin = Coin::new(coin_x as f64, coin_y as f64, coin_size);
+            coins.add_coin(coin);
+        }
+
+        let cur_coin = coins.coins.last().map(|coin| {
+            (coin.x, coin.y, coin.size)
+        });
+
         let player_collision = Collider::new(player.x, player.y, player.size as f64);
-        let coin_collision = Collider::new(coin.x, coin.y, coin.size as f64);
+        let coin_collision = Collider::new(cur_coin.unwrap().0, cur_coin.unwrap().1, cur_coin.unwrap().2 as f64);
 
         // check collision
-        if player_collision.intersects(&coin_collision) && coin.exist {
+        if player_collision.intersects(&coin_collision) && !coins.coins.is_empty() {
             player.coin_count += 1;
-            coin.exist = false;
+            coins.coins.clear();
         }
 
         // Show coordinates and FPS in terminal
@@ -109,7 +126,7 @@ fn main() {
 
         // Render
         renderer.clear();
-        if coin.exist { renderer.draw_square(coin.x, coin.y, coin.size, coin_color); }
+        renderer.draw_square(cur_coin.unwrap().0, cur_coin.unwrap().1, cur_coin.unwrap().2, coin_color);
         renderer.draw_square(player.x, player.y, player.size, player_color);
 
         // Present

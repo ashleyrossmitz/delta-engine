@@ -16,8 +16,8 @@
 - [x] create a coin as a separate structure within game_objects
 - [x] create separate collisions for each object
 - [ ] separate the logic for detecting object collisions into a distinct function/module
-- [ ] make the coin spawn randomly
-- [ ] ensure that upon contact with a coin, the counter increases by one and the coin itself teleports to new coordinates
+- [x] make the coin spawn randomly
+- [x] ensure that upon contact with a coin, the counter increases by one and the coin itself teleports to new coordinates
 - [ ] split everything into modules
 
 ## Graphics & Rendering
