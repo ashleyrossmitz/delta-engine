@@ -13,8 +13,8 @@
 - [x] add the game_objects module
 - [x] add a Player structure and define a creation function for it
 - [x] add a coin that, upon contact, resets the coin counter to 1
-- [ ] create a coin as a separate structure within game_objects
-- [ ] create separate collisions for each object
+- [x] create a coin as a separate structure within game_objects
+- [x] create separate collisions for each object
 - [ ] separate the logic for detecting object collisions into a distinct function/module
 - [ ] make the coin spawn randomly
 - [ ] ensure that upon contact with a coin, the counter increases by one and the coin itself teleports to new coordinates
