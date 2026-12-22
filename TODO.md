@@ -22,16 +22,22 @@
 
 ## Graphics & Rendering
 
-...
-
-## Input System
-
-...
+- [ ] add boundary checks to prevent drawing objects outside the framebuffer
+- [ ] implement support for different shapes
 
 ## Physics Engine
 
-...
+- [ ] separate collision detection from the main game loop
+- [ ] prepare the collision system for multiple objects
+- [ ] separate collision geometry from game object logic
 
-## Scene System
+## Game Loop
 
-...
+- [ ] separate input handling, game updates and rendering into distinct stages
+- [ ] improve error handling in the platform layer
+
+## Game Object System
+
+- [ ] implement a common structure for managing game objects
+- [ ] implement object lifecycle management
+- [ ] separate object data from object behavior

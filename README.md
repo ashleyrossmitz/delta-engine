@@ -11,22 +11,27 @@ BUT I think this project could turn into a decent, minimalist, console-style 2D 
 
 ```
 delta-engine/
-│
 ├── src/
 │   ├── main.rs
 │   │
 │   ├── engine/
 │   │   ├── mod.rs
 │   │   ├── renderer.rs
-│   │   └── time.rs
+│   │   ├── time.rs
+│   │   └── game_objects.rs
 │   │
-│   └── platform/
+│   ├── platform/
+│   │   ├── mod.rs
+│   │   ├── input.rs
+│   │   └── window.rs
+│   │
+│   └── physics/
 │       ├── mod.rs
-│       ├── input.rs
-│       └── window.rs
+│       └── collider.rs
 │
 ├── Cargo.toml
 ├── Cargo.lock
-├── LICENSE
-└── README.md
+├── README.md
+├── TODO.md
+└── LICENSE
 ```
