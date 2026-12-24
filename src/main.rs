@@ -1,5 +1,6 @@
 mod app;
 mod engine;
+mod game;
 mod physics;
 mod platform;
 

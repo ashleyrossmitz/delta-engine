@@ -5,7 +5,7 @@ use crate::platform::window::Window;
 use crate::platform::input::Key;
 use crate::engine::renderer::Renderer;
 use crate::engine::time::Time;
-use crate::engine::game_objects::{Player, Coin, CoinManager};
+use crate::game::objects::{Player, Coin, CoinManager};
 
 const WIDTH: usize = 800;
 const HEIGHT: usize = 600;
@@ -19,13 +19,7 @@ pub(crate) fn run() -> Result<(), minifb::Error> {
     let coin_color = Renderer::rgb(182, 242, 99);
 
     // init window
-    let mut window = match Window::new(WIDTH, HEIGHT) {
-        Ok(window) => window,
-        Err(error) => {
-            eprintln!("Window creation failed: {}", error);
-            return Err(error);
-        }
-    };
+    let mut window = Window::new(WIDTH, HEIGHT)?;
 
     // Time
     let target_frame_time = Duration::from_secs_f64(1.0 / 60.0);
@@ -134,7 +128,7 @@ pub(crate) fn run() -> Result<(), minifb::Error> {
 
         // Render
         renderer.clear();
-        renderer.draw_square(coin_x, coin_y, coin_size, coin_color);
+        if !coin_manager.coins.is_empty() { renderer.draw_square(coin_x, coin_y, coin_size, coin_color) };
         renderer.draw_square(player.x, player.y, player.size, player_color);
 
         // Present
