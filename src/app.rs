@@ -10,7 +10,7 @@ use crate::engine::game_objects::{Player, Coin, CoinManager};
 const WIDTH: usize = 800;
 const HEIGHT: usize = 600;
 
-pub(crate) fn run() -> Result<Window, minifb::Error> {
+pub(crate) fn run() -> Result<(), minifb::Error> {
     let mut rng = rand::rng();
 
     // Colors in HEX format
@@ -18,6 +18,7 @@ pub(crate) fn run() -> Result<Window, minifb::Error> {
     let player_color = Renderer::rgb(200, 40, 0);
     let coin_color = Renderer::rgb(182, 242, 99);
 
+    // init window
     let mut window = match Window::new(WIDTH, HEIGHT) {
         Ok(window) => window,
         Err(error) => {
@@ -32,12 +33,13 @@ pub(crate) fn run() -> Result<Window, minifb::Error> {
 
     // Game Objects
     let mut player = Player::new(375.0, 275.0, 500.0, 75);
-    let mut coins = CoinManager::new();
-    let coin_size = 25;
+    let mut coin_manager = CoinManager::new();
+    let coins_size = 25;
 
     // Renderer
     let mut renderer = Renderer::new(background_color, WIDTH, HEIGHT);
 
+    // game loop
     while window.is_open() {
         let frame_start = Instant::now();
 
@@ -80,25 +82,38 @@ pub(crate) fn run() -> Result<Window, minifb::Error> {
         player.x = (player.x + move_x).clamp(0.0, (WIDTH - player.size) as f64);
         player.y = (player.y + move_y).clamp(0.0, (HEIGHT - player.size) as f64);
 
-        if coins.coins.is_empty() {
-            let coin_x = rng.random_range(1..=WIDTH-coin_size);
-            let coin_y = rng.random_range(1..=HEIGHT-coin_size);
+        if coin_manager.coins.is_empty() {
+            let coin_x = rng.random_range(1..=WIDTH-coins_size);
+            let coin_y = rng.random_range(1..=HEIGHT-coins_size);
 
-            let coin = Coin::new(coin_x as f64, coin_y as f64, coin_size);
-            coins.add_coin(coin);
+            let coin = Coin::new(coin_x as f64, coin_y as f64, coins_size);
+            coin_manager.add_coin(coin);
         }
 
-        let cur_coin = coins.coins.last().map(|coin| {
-            (coin.x, coin.y, coin.size)
-        });
+        let (coin_x, coin_y, coin_size): (f64, f64, usize);
+
+        let last_coin = coin_manager.coins.last();
+
+        let coin = match last_coin {
+            Some(value) => {
+                coin_x = value.x;
+                coin_y = value.y;
+                coin_size = value.size;
+                value
+            }
+            None => {
+                eprintln!("Coin not found!");
+                continue;
+            }
+        };
 
         let player_collision = Collider::new(player.x, player.y, player.size as f64);
-        let coin_collision = Collider::new(cur_coin.unwrap().0, cur_coin.unwrap().1, cur_coin.unwrap().2 as f64);
+        let coin_collision = Collider::new(coin.x, coin.y, coin.size as f64);
 
         // check collision
-        if player_collision.intersects(&coin_collision) && !coins.coins.is_empty() {
+        if player_collision.intersects(&coin_collision) {
             player.coin_count += 1;
-            coins.coins.clear();
+            coin_manager.coins.pop();
         }
 
         // Show coordinates and FPS in terminal
@@ -119,15 +134,15 @@ pub(crate) fn run() -> Result<Window, minifb::Error> {
 
         // Render
         renderer.clear();
-        renderer.draw_square(cur_coin.unwrap().0, cur_coin.unwrap().1, cur_coin.unwrap().2, coin_color);
+        renderer.draw_square(coin_x, coin_y, coin_size, coin_color);
         renderer.draw_square(player.x, player.y, player.size, player_color);
 
         // Present
         window.update(WIDTH, HEIGHT, renderer.buffer());
-
+        
         // Frame limit 60
         Time::frame_limit(&time, frame_start);
     }
 
-    return Ok(window);
+    Ok(())
 }
